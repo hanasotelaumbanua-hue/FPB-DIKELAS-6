@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan FPB - Matematika Kelas 5 SD</title>
+    <!-- Tailwind CSS untuk tata letak responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk efek suara tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka (ramah anak) & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Kustom */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Gaya Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Kustom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Container Utama Game -->
+    <div id="app" class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-indigo-200 overflow-hidden relative">
+        
+        <!-- Header / Top Bar -->
+        <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-4 sm:px-8 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2 rounded-2xl text-2xl sm:text-3xl animate-bounce">
+                    🦉
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">Petualangan FPB</h1>
+                    <p class="text-xs sm:text-sm text-indigo-100">Matematika Seru Kelas 5 SD</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Suara & Bantuan -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" id="soundBtn" class="bg-white/20 hover:bg-white/30 p-2.5 rounded-xl transition flex items-center gap-1 text-sm font-bold" title="Suara">
+                    <span id="soundIcon">🔊</span>
+                </button>
+                <button onclick="openModal('materiModal')" class="bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1">
+                    <span>📖</span> <span class="hidden sm:inline">Materi FPB</span>
+                </button>
+                <button onclick="goHome()" id="homeBtn" class="hidden bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm transition">
+                    🏠 Menu
+                </button>
+            </div>
+        </header>
+
+        <!-- LAYAR 1: MENU UTAMA -->
+        <main id="screen-home" class="p-6 sm:p-10 text-center space-y-8 animate-pop">
+            <div class="max-w-xl mx-auto space-y-3">
+                <div class="inline-block bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-full text-sm font-extrabold tracking-wide uppercase">
+                    Faktor Persekutuan Terbesar
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-800">
+                    Siap Menjadi Juara FPB? 🏆
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Bantu Profesor Burung Hantu memecahkan teka-teki bilangan, membagi harta karun, dan menaklukkan soal cerita FPB!
+                </p>
+            </div>
+
+            <!-- Pilihan Mode / Level -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 max-w-3xl mx-auto">
+                <!-- Level 1 -->
+                <div class="bg-gradient-to-b from-emerald-50 to-emerald-100 border-2 border-emerald-300 rounded-2xl p-5 flex flex-col justify-between hover:shadow-lg transition">
+                    <div class="space-y-2">
+                        <div class="text-4xl mb-2">🌱</div>
+                        <span class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">LEVEL 1</span>
+                        <h3 class="text-xl font-bold text-emerald-900">Taman Faktor</h3>
+                        <p class="text-sm text-emerald-700">Cari FPB dari 2 bilangan kecil (1 - 30). Cocok untuk pemanasan!</p>
+                    </div>
+                    <button onclick="startGame(1)" class="mt-5 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl btn-3d">
+                        Mulai Level 1
+                    </button>
+                </div>
+
+                <!-- Level 2 -->
+                <div class="bg-gradient-to-b from-sky-50 to-sky-100 border-2 border-sky-300 rounded-2xl p-5 flex flex-col justify-between hover:shadow-lg transition">
+                    <div class="space-y-2">
+                        <div class="text-4xl mb-2">🚀</div>
+                        <span class="bg-sky-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">LEVEL 2</span>
+                        <h3 class="text-xl font-bold text-sky-900">Menara Bilangan</h3>
+                        <p class="text-sm text-sky-700">Tantangan FPB 2 hingga 3 bilangan sedang (12 - 60) menggunakan faktorisasi.</p>
+                    </div>
+                    <button onclick="startGame(2)" class="mt-5 w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-xl btn-3d">
+                        Mulai Level 2
+                    </button>
+                </div>
+
+                <!-- Level 3 -->
+                <div class="bg-gradient-to-b from-amber-50 to-amber-100 border-2 border-amber-300 rounded-2xl p-5 flex flex-col justify-between hover:shadow-lg transition">
+                    <div class="space-y-2">
+                        <div class="text-4xl mb-2">👑</div>
+                        <span class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">LEVEL 3</span>
+                        <h3 class="text-xl font-bold text-amber-900">Misi Soal Cerita</h3>
+                        <p class="text-sm text-amber-700">Pecahkan masalah kehidupan sehari-hari seperti membagi parsel dan buah!</p>
+                    </div>
+                    <button onclick="startGame(3)" class="mt-5 w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl btn-3d">
+                        Mulai Level 3
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- LAYAR 2: ARENA BERMAIN -->
+        <section id="screen-game" class="hidden p-4 sm:p-8 space-y-6">
+            <!-- Bar Status Permainan -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-100 p-3 sm:px-6 rounded-2xl border border-slate-200">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-500">Soal:</span>
+                    <span id="questionCounter" class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-lg text-sm">1 / 5</span>
+                </div>
+
+                <!-- Nyawa / Hati -->
+                <div id="livesContainer" class="flex items-center gap-1 text-xl sm:text-2xl">
+                    ❤️❤️❤️
+                </div>
+
+                <!-- Skor -->
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-500">Skor:</span>
+                    <span id="scoreDisplay" class="bg-amber-400 text-amber-950 font-extrabold px-3 py-1 rounded-lg text-sm sm:text-base">0</span>
+                </div>
+            </div>
+
+            <!-- Area Pertanyaan -->
+            <div id="questionBox" class="bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-3xl p-5 sm:p-8 text-center space-y-5 relative">
+                <span id="levelBadge" class="inline-block bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    Level 1
+                </span>
+
+                <!-- Teks Pertanyaan / Soal Cerita -->
+                <p id="questionPrompt" class="text-lg sm:text-2xl font-bold text-slate-800 leading-relaxed max-w-2xl mx-auto">
+                    Berapakah FPB dari bilangan berikut?
+                </p>
+
+                <!-- Kartu Bilangan yang Dicari FPB-nya -->
+                <div id="numbersDisplay" class="flex flex-wrap justify-center items-center gap-4 sm:gap-6 my-4">
+                    <!-- Diisi lewat JS -->
+                </div>
+
+                <!-- Tombol Petunjuk / Alat Bantu Visual -->
+                <div class="pt-2">
+                    <button onclick="toggleHelper()" id="helperBtn" class="inline-flex items-center gap-2 bg-white hover:bg-indigo-50 text-indigo-700 border-2 border-indigo-300 px-4 py-2 rounded-xl font-bold text-sm shadow-sm transition">
+                        <span>🔍</span> Lihat Faktor / Pohon Faktor (Bantuan)
+                    </button>
+                </div>
+
+                <!-- Panel Alat Bantu Faktor (Tersembunyi secara default) -->
+                <div id="helperPanel" class="hidden bg-white/90 border-2 border-dashed border-indigo-300 rounded-2xl p-4 text-left max-w-2xl mx-auto space-y-2 animate-pop">
+                    <div class="flex items-center justify-between border-b pb-1">
+                        <span class="font-bold text-indigo-800 text-sm">💡 Petunjuk Faktor Bilangan:</span>
+                        <span class="text-xs text-slate-500">Cari angka terbesar yang sama!</span>
+                    </div>
+                    <div id="helperContent" class="text-sm sm:text-base text-slate-700 space-y-1 font-semibold">
+                        <!-- Diisi otomatis oleh JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilihan Jawaban -->
+            <div id="optionsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto">
+                <!-- Tombol opsi jawaban diisi lewat JS -->
+            </div>
+
+            <!-- Area Umpan Balik (Feedback) & Pembahasan -->
+            <div id="feedbackArea" class="hidden rounded-2xl p-4 sm:p-5 text-center space-y-3 animate-pop max-w-2xl mx-auto">
+                <h4 id="feedbackTitle" class="text-xl font-bold"></h4>
+                <p id="feedbackExplanation" class="text-sm sm:text-base font-medium"></p>
+                <button onclick="nextQuestion()" id="nextBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl btn-3d text-sm sm:text-base">
+                    Lanjut Soal Berikutnya ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- LAYAR 3: HASIL AKHIR -->
+        <section id="screen-result" class="hidden p-6 sm:p-10 text-center space-y-6 animate-pop">
+            <div id="resultEmoji" class="text-6xl sm:text-7xl animate-float">🎉</div>
+            <div class="space-y-2">
+                <h2 id="resultTitle" class="text-3xl sm:text-4xl font-bold text-slate-800">Luar Biasa!</h2>
+                <p id="resultSubtitle" class="text-slate-600 text-base sm:text-lg">Kamu telah menyelesaikan misi FPB!</p>
+            </div>
+
+            <!-- Kartu Statistik -->
+            <div class="bg-slate-100 border-2 border-slate-200 rounded-3xl p-6 max-w-md mx-auto grid grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Total Skor</p>
+                    <p id="finalScore" class="text-3xl font-extrabold text-indigo-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Jawaban Benar</p>
+                    <p id="finalCorrect" class="text-3xl font-extrabold text-emerald-600">0 / 5</p>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Akhir -->
+            <div class="flex flex-wrap justify-center gap-4 pt-2">
+                <button onclick="restartLevel()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl btn-3d">
+                    🔄 Main Lagi
+                </button>
+                <button onclick="goHome()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-6 py-3 rounded-xl btn-3d">
+                    🏠 Pilih Level Lain
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL MATERI SINGKAT FPB -->
+    <div id="materiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 space-y-4 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-2xl font-bold text-indigo-800 flex items-center gap-2">
+                    <span>📖</span> Apa itu FPB?
+                </h3>
+                <button onclick="closeModal('materiModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+            </div>
+            
+            <div class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+                <p>
+                    <strong class="text-indigo-700">FPB (Faktor Persekutuan Terbesar)</strong> adalah bilangan bulat positif terbesar yang dapat membagi habis dua bilangan atau lebih.
+                </p>
+                
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl space-y-1">
+                    <p class="font-bold text-amber-900">Contoh: Tentukan FPB dari 12 dan 18!</p>
+                    <p>• Faktor 12 = 1, 2, 3, 4, <strong class="text-emerald-600 underline">6</strong>, 12</p>
+                    <p>• Faktor 18 = 1, 2, 3, <strong class="text-emerald-600 underline">6</strong>, 9, 18</p>
+                    <p>• Faktor yang sama (persekutuan) = 1, 2, 3, <strong>6</strong></p>
+                    <p class="font-bold text-indigo-700 pt-1">👉 Yang paling besar adalah 6. Jadi, FPB = 6!</p>
+                </div>
+
+                <div class="bg-sky-50 border-l-4 border-sky-400 p-3 rounded-r-xl">
+                    <p class="font-bold text-sky-900">💡 Tips Soal Cerita:</p>
+                    <p>Soal cerita FPB biasanya menggunakan kata kunci: <em>"dibagi sama banyak"</em>, <em>"jumlah terbanyak"</em>, <em>"paling banyak"</em>, atau <em>"sama rata"</em>.</p>
+                </div>
+            </div>
+
+            <button onclick="closeModal('materiModal')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl btn-3d">
+                Saya Mengerti! 👍
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * STATE & KONFIGURASI PERMAINAN
+         */
+        let currentLevel = 1;
+        let currentQuestionIndex = 0;
+        let totalQuestions = 5;
+        let score = 0;
+        let correctCount = 0;
+        let lives = 3;
+        let questions = [];
+        let isAnswered = false;
+        let soundEnabled = true;
+
+        // Bank Soal Cerita Kontekstual Kelas 5 SD
+        const storyTemplates = [
+            {
+                text: "Ibu membeli {a} buah apel dan {b} buah jeruk. Buah-buahan tersebut akan dimasukkan ke dalam beberapa piring dengan jumlah yang sama banyak. Berapa piring terbanyak yang dibutuhkan Ibu?",
+                unit: "piring"
+            },
+            {
+                text: "Dalam kegiatan bakti sosial, terkumpul {a} buku tulis dan {b} pensil. Alat tulis itu akan dibagikan kepada sebanyak-banyaknya anak dengan bagian yang sama rata. Berapa jumlah anak terbanyak yang menerima bagian?",
+                unit: "anak"
+            },
+            {
+                text: "Rina memiliki {a} permen rasa stroberi dan {b} permen rasa cokelat. Rina ingin membungkusnya ke dalam plastik kecil dengan isi yang sama banyak. Berapa bungkus plastik terbanyak yang dapat dibuat Rina?",
+                unit: "bungkus"
+            },
+            {
+                text: "Pak Budi memanen {a} mangga dan {b} jambu. Semua buah akan dimasukkan ke dalam keranjang dengan jumlah tiap jenis sama banyak. Berapa keranjang paling banyak yang diperlukan?",
+                unit: "keranjang"
+            },
+            {
+                text: "Panitia lomba menyiapkan {a} kue bolu dan {b} kue donat untuk dimasukkan ke dalam kotak makanan. Setiap kotak berisi jenis kue yang sama banyak. Berapa kotak terbanyak yang dapat diisi?",
+                unit: "kotak"
+            },
+            {
+                text: "Di kelas 5 terdapat {a} siswa laki-laki dan {b} siswa perempuan. Guru ingin membagi mereka menjadi beberapa kelompok dengan jumlah anggota laki-laki dan perempuan sama banyak di tiap kelompok. Berapa kelompok terbanyak yang bisa dibentuk?",
+                unit: "kelompok"
+            }
+        ];
+
+        /**
+         * SISTEM AUDIO SEDERHANA (TONE.JS)
+         */
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n", Tone.now());
+                    synth.triggerAttackRelease("E5", "16n", Tone.now() + 0.1);
+                    synth.triggerAttackRelease("G5", "8n", Tone.now() + 0.2);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "8n", Tone.now());
+                    synth.triggerAttackRelease("C3", "4n", Tone.now() + 0.15);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("G4", "32n", Tone.now());
+                } else if (type === 'win') {
+                    const notes = ["C5", "E5", "G5", "C6"];
+                    notes.forEach((note, idx) => {
+                        synth.triggerAttackRelease(note, "8n", Tone.now() + idx * 0.12);
+                    });
+                }
+            } catch (e) {
+                console.warn("Audio tidak dapat diputar:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        /**
+         * FUNGSI MATEMATIKA FPB & FAKTOR
+         */
+        function gcd(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        function gcdArray(arr) {
+            return arr.reduce((acc, val) => gcd(acc, val));
+        }
+
+        function getFactors(num) {
+            let factors = [];
+            for (let i = 1; i <= num; i++) {
+                if (num % i === 0) factors.push(i);
+            }
+            return factors;
+        }
+
+        function getPrimeFactorization(num) {
+            let n = num;
+            let factors = {};
+            for (let i = 2; i <= n; i++) {
+                while (n % i === 0) {
+                    factors[i] = (factors[i] || 0) + 1;
+                    n /= i;
+                }
+            }
+            return Object.entries(factors)
+                .map(([base, exp]) => exp > 1 ? `${base}<sup>${exp}</sup>` : `${base}`)
+                .join(' × ');
+        }
+
+        /**
+         * GENERATOR SOAL BERDASARKAN LEVEL
+         */
+        function generateQuestions(level) {
+            let generated = [];
+            const level1Pairs = [
+                [8, 12], [12, 18], [15, 20], [16, 24], [14, 21],
+                [18, 27], [10, 25], [20, 30], [9, 15], [12, 16]
+            ];
+            const level2Sets = [
+                [24, 36], [30, 45], [28, 42], [32, 48], [36, 54],
+                [12, 18, 24], [15, 30, 45], [16, 24, 32], [20, 30, 40], [18, 27, 36]
+            ];
+            const storyPairs = [
+                [12, 18], [16, 24], [20, 30], [15, 25], [24, 36], [18, 24], [28, 35], [30, 45]
+            ];
+
+            // Acak urutan array
+            const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+            if (level === 1) {
+                const selected = shuffle(level1Pairs).slice(0, totalQuestions);
+                selected.forEach(nums => {
+                    const ans = gcdArray(nums);
+                    generated.push({
+                        type: 'number',
+                        prompt: 'Tentukan FPB dari kedua bilangan berikut!',
+                        numbers: nums,
+                        answer: ans,
+                        options: generateOptions(ans, nums)
+                    });
+                });
+            } else if (level === 2) {
+                const selected = shuffle(level2Sets).slice(0, totalQuestions);
+                selected.forEach(nums => {
+                    const ans = gcdArray(nums);
+                    generated.push({
+                        type: 'number',
+                        prompt: nums.length === 3 
+                            ? 'Tentukan FPB dari ketiga bilangan berikut!' 
+                            : 'Tentukan FPB dari kedua bilangan berikut!',
+                        numbers: nums,
+                        answer: ans,
+                        options: generateOptions(ans, nums)
+                    });
+                });
+            } else if (level === 3) {
+                const selectedStories = shuffle(storyTemplates).slice(0, totalQuestions);
+                const selectedPairs = shuffle(storyPairs).slice(0, totalQuestions);
+                selectedStories.forEach((tpl, idx) => {
+                    const nums = selectedPairs[idx];
+                    const ans = gcdArray(nums);
+                    const promptText = tpl.text.replace('{a}', nums[0]).replace('{b}', nums[1]);
+                    generated.push({
+                        type: 'story',
+                        prompt: promptText,
+                        numbers: nums,
+                        unit: tpl.unit,
+                        answer: ans,
+                        options: generateOptions(ans, nums)
+                    });
+                });
+            }
+            return generated;
+        }
+
+        // Membuat 4 pilihan ganda yang masuk akal (termasuk pengecoh umum seperti faktor persekutuan lain)
+        function generateOptions(correctAnswer, nums) {
+            let options = new Set([correctAnswer]);
+            
+            // Tambahkan faktor lain dari bilangan pertama sebagai pengecoh
+            const f1 = getFactors(nums[0]);
+            f1.forEach(f => {
+                if (options.size < 4 && f !== correctAnswer && f > 1) {
+                    options.add(f);
+                }
+            });
+
+            // Tambahkan kelipatan atau angka sekitar jika belum cukup 4 opsi
+            let offset = 1;
+            while (options.size < 4) {
+                let candidate = correctAnswer + offset;
+                if (candidate > 0) options.add(candidate);
+                offset = offset > 0 ? -offset : -offset + 1;
+                if (correctAnswer + offset <= 0) offset = Math.abs(offset) + 2;
+            }
+
+            return Array.from(options).sort(() => Math.random() - 0.5);
+        }
+
+        /**
+         * KONTROL NAVIGASI & ALUR GAME
+         */
+        function showScreen(screenId) {
+            ['screen-home', 'screen-game', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const homeBtn = document.getElementById('homeBtn');
+            if (screenId === 'screen-home') {
+                homeBtn.classList.add('hidden');
+            } else {
+                homeBtn.classList.remove('hidden');
+            }
+        }
+
+        function goHome() {
+            playSound('click');
+            showScreen('screen-home');
+        }
+
+        function openModal(id) {
+            playSound('click');
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            playSound('click');
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function startGame(level) {
+            playSound('click');
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            lives = 3;
+            questions = generateQuestions(level);
+
+            const levelNames = {
+                1: "Level 1: Taman Faktor",
+                2: "Level 2: Menara Bilangan",
+                3: "Level 3: Misi Soal Cerita"
+            };
+            document.getElementById('levelBadge').textContent = levelNames[level];
+
+            updateStatusUI();
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function restartLevel() {
+            startGame(currentLevel);
+        }
+
+        function updateStatusUI() {
+            document.getElementById('questionCounter').textContent = `${currentQuestionIndex + 1} / ${totalQuestions}`;
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('livesContainer').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = questions[currentQuestionIndex];
+
+            // Reset area bantuan & feedback
+            document.getElementById('helperPanel').classList.add('hidden');
+            document.getElementById('feedbackArea').classList.add('hidden');
+
+            // Tampilkan teks soal
+            document.getElementById('questionPrompt').textContent = q.prompt;
+
+            // Tampilkan kartu angka
+            const numContainer = document.getElementById('numbersDisplay');
+            numContainer.innerHTML = '';
+            const colors = [
+                'from-indigo-500 to-blue-600 border-indigo-300',
+                'from-pink-500 to-rose-600 border-pink-300',
+                'from-emerald-500 to-teal-600 border-emerald-300'
+            ];
+
+            q.numbers.forEach((num, idx) => {
+                const badge = document.createElement('div');
+                badge.className = `bg-gradient-to-br ${colors[idx % colors.length]} text-white w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex flex-col items-center justify-center shadow-lg border-4 animate-pop`;
+                badge.innerHTML = `
+                    <span class="text-xs uppercase font-bold opacity-80">Bilangan</span>
+                    <span class="text-3xl sm:text-4xl font-extrabold font-display">${num}</span>
+                `;
+                numContainer.appendChild(badge);
+            });
+
+            // Isi konten bantuan faktorisasi
+            const helperContent = document.getElementById('helperContent');
+            helperContent.innerHTML = q.numbers.map(num => {
+                const factors = getFactors(num).join(', ');
+                const prime = getPrimeFactorization(num);
+                return `
+                    <div class="bg-indigo-50/70 p-2 rounded-lg">
+                        <span class="text-indigo-700 font-extrabold">Faktor ${num}:</span> ${factors}
+                        <div class="text-xs text-slate-500 mt-0.5">Faktorisasi Prima: ${prime}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render opsi jawaban
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn bg-white hover:bg-indigo-50 text-slate-800 border-2 border-indigo-200 hover:border-indigo-500 font-extrabold text-xl sm:text-2xl py-4 px-3 rounded-2xl btn-3d flex flex-col items-center justify-center';
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    ${q.unit ? `<span class="text-xs font-bold text-slate-400 mt-0.5">${q.unit}</span>` : ''}
+                `;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function toggleHelper() {
+            playSound('click');
+            const panel = document.getElementById('helperPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        function checkAnswer(selected, btnElement) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selected === q.answer;
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            // Nonaktifkan semua tombol opsi & tandai jawaban benar
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                const val = parseInt(btn.querySelector('span').textContent);
+                if (val === q.answer) {
+                    btn.classList.remove('bg-white', 'border-indigo-200', 'text-slate-800');
+                    btn.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white');
+                }
+            });
+
+            const feedbackArea = document.getElementById('feedbackArea');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+            // Buat penjelasan langkah penyelesaian
+            const factorLines = q.numbers.map(n => `Faktor ${n} = {${getFactors(n).join(', ')}}`).join(' | ');
+            const explanationText = `${factorLines}. Faktor persekutuan terbesarnya adalah ${q.answer}${q.unit ? ' ' + q.unit : ''}.`;
+
+            feedbackArea.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-300', 'text-emerald-900', 'bg-rose-100', 'border-rose-300', 'text-rose-900');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 20;
+                correctCount++;
+                feedbackArea.classList.add('bg-emerald-100', 'border-2', 'border-emerald-300', 'text-emerald-900');
+                feedbackTitle.textContent = '🎉 Hebat! Jawabanmu Benar!';
+            } else {
+                playSound('wrong');
+                lives--;
+                btnElement.classList.remove('bg-white', 'border-indigo-200', 'text-slate-800');
+                btnElement.classList.add('bg-rose-500', 'border-rose-600', 'text-white', 'animate-shake');
+                feedbackArea.classList.add('bg-rose-100', 'border-2', 'border-rose-300', 'text-rose-900');
+                feedbackTitle.textContent = `😅 Kurang Tepat! Jawaban yang benar adalah ${q.answer}`;
+            }
+
+            feedbackExplanation.textContent = explanationText;
+            updateStatusUI();
+
+            // Ubah teks tombol lanjut jika soal terakhir atau nyawa habis
+            const nextBtn = document.getElementById('nextBtn');
+            if (lives <= 0 || currentQuestionIndex === totalQuestions - 1) {
+                nextBtn.textContent = 'Lihat Hasil Akhir 🏆';
+            } else {
+                nextBtn.textContent = 'Lanjut Soal Berikutnya ➡️';
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (lives <= 0 || currentQuestionIndex >= totalQuestions - 1) {
+                endGame();
+            } else {
+                currentQuestionIndex++;
+                updateStatusUI();
+                renderQuestion();
+            }
+        }
+
+        function endGame() {
+            showScreen('screen-result');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalCorrect').textContent = `${correctCount} / ${totalQuestions}`;
+
+            const emojiEl = document.getElementById('resultEmoji');
+            const titleEl = document.getElementById('resultTitle');
+            const subEl = document.getElementById('resultSubtitle');
+
+            if (lives <= 0) {
+                emojiEl.textContent = '💪';
+                titleEl.textContent = 'Jangan Menyerah!';
+                subEl.textContent = 'Nyawamu habis, ayo pelajari materi FPB dan coba lagi!';
+            } else if (correctCount === totalQuestions) {
+                playSound('win');
+                emojiEl.textContent = '👑';
+                titleEl.textContent = 'Sempurna! Master FPB!';
+                subEl.textContent = 'Kamu berhasil menjawab semua pertanyaan dengan tepat!';
+            } else {
+                playSound('win');
+                emojiEl.textContent = '🌟';
+                titleEl.textContent = 'Kerja Bagus!';
+                subEl.textContent = 'Kamu sudah semakin mahir menghitung FPB!';
+            }
+        }
+    </script>
+</body>
+</html>
